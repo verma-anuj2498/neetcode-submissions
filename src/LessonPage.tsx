@@ -4,11 +4,14 @@ import { Code, Controls, usePlayer } from "./ProblemPage";
 import { Visuals } from "./viz";
 import { OnThisPage } from "./Layout";
 
+// Hidden from screen readers, so headings are read as plain words.
+const Icon = ({ e }: { e: string }) => <span aria-hidden="true"> {e}</span>;
+
 function Hints({ hints }: { hints: string[] }) {
   const [open, setOpen] = useState(0);
   return (
     <section id="hints">
-      <h2>Try it first</h2>
+      <h2>Try it first<Icon e="🤔" /></h2>
       <p>Think about how you would solve it. Open a hint only if you are stuck.</p>
       <ol className="hints">
         {hints.slice(0, open).map((h) => <li key={h}>{h}</li>)}
@@ -28,7 +31,7 @@ export function LessonPage({ problem, lesson }: { problem: Problem; lesson: Less
     <main className="article lesson">
       <header>
         <div className="crumb">{problem.cat} / <span className={`level ${problem.level}`}>{problem.level}</span></div>
-        <h1>{problem.title}</h1>
+        <h1>{problem.title}<Icon e="🧩" /></h1>
       </header>
 
       <section id="problem">
@@ -40,15 +43,15 @@ export function LessonPage({ problem, lesson }: { problem: Problem; lesson: Less
       <Hints hints={lesson.hints} />
 
       <section id="idea">
-        <h2>The idea</h2>
-        <h4>The obvious way</h4>
+        <h2>The idea<Icon e="💡" /></h2>
+        <h4>The obvious way<Icon e="🐢" /></h4>
         <p>{lesson.slow}</p>
-        <h4>The better way</h4>
+        <h4>The better way<Icon e="🚀" /></h4>
         <p>{lesson.insight}</p>
       </section>
 
       <section id="watch">
-        <h2>Watch it work</h2>
+        <h2>Watch it work<Icon e="👀" /></h2>
         <div className="figure">
         <p className="io"><span>Input <code>{lesson.input}</code></span><span>Output <code>{lesson.output}</code></span></p>
         <Controls player={player} />
@@ -68,13 +71,13 @@ export function LessonPage({ problem, lesson }: { problem: Problem; lesson: Less
       </section>
 
       <section>
-        <h2>Why it is fast</h2>
+        <h2>Why it is fast<Icon e="⚡" /></h2>
         <p><b>Time.</b> {lesson.time}</p>
         <p><b>Memory.</b> {lesson.memory}</p>
       </section>
 
       <section id="remember">
-        <h2>Remember this</h2>
+        <h2>Remember this<Icon e="🧠" /></h2>
         <p><b>Pattern.</b> {lesson.pattern}</p>
         <p><b>How to spot it.</b> {lesson.spot}</p>
         <p><b>Practise next.</b> {lesson.related.map(([slug, title]) => <a className="related" key={slug} href={`#/${slug}`}>{title}</a>)}</p>
