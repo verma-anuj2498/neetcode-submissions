@@ -78,10 +78,10 @@ function Playback({ problem }: { problem: Problem }) {
   const player = usePlayer(problem.steps.length - 1);
   const step: Step = problem.steps[player.at], view: View = problem.view;
   return (
-    <main className="problem">
+    <main className="article problem">
       <header>
-        <a href="#/">← All problems</a>
-        <h1>{problem.title} <span className={`level ${problem.level}`}>{problem.level}</span></h1>
+        <div className="crumb">{problem.cat} / <span className={`level ${problem.level}`}>{problem.level}</span></div>
+        <h1>{problem.title}</h1>
         <p>{problem.summary} <a href={`https://neetcode.io/problems/${problem.slug}`} target="_blank" rel="noreferrer">Full problem ↗</a></p>
         <p className="io"><span>Input <code>{problem.input}</code></span><span>Output <code>{problem.output}</code></span></p>
       </header>
@@ -105,7 +105,7 @@ export function ProblemPage({ slug }: { slug: string }) {
     fetch(`${import.meta.env.BASE_URL}data/${slug}.json`).then((r) => r.json()).then(setProblem, () => setFailed(true));
   }, [slug]);
 
-  if (failed) return <main><a href="#/">← All problems</a><p>This problem has no trace yet.</p></main>;
-  if (!problem) return <main><p>Loading…</p></main>;
+  if (failed) return <main className="article"><p>This problem has no trace yet.</p></main>;
+  if (!problem) return <main className="article"><p>Loading…</p></main>;
   return problem.lesson ? <LessonPage problem={problem} lesson={problem.lesson} /> : <Playback problem={problem} />;
 }
