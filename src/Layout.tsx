@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Entry } from "./types";
 import { ThemeToggle } from "./ThemeToggle";
+import { Footer } from "./Footer";
 
 const byTopic = (entries: Entry[]) => [...new Set(entries.map((e) => e.cat))].map((cat) => ({ cat, items: entries.filter((e) => e.cat === cat) }));
 export const matches = (e: Entry, q: string) => `${e.title} ${e.cat} ${e.level}`.toLowerCase().includes(q.toLowerCase());
@@ -15,6 +16,7 @@ export function Layout({ entries, slug, children }: { entries: Entry[]; slug: st
   const shown = entries.filter((e) => matches(e, query));
 
   return (
+    <>
     <div className="handbook">
       <nav className={menu ? "side open" : "side"} aria-label="Topics">
         <div className="brand">
@@ -42,6 +44,8 @@ export function Layout({ entries, slug, children }: { entries: Entry[]; slug: st
       </nav>
       {children}
     </div>
+    <Footer />
+    </>
   );
 }
 

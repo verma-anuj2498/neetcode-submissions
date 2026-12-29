@@ -88,7 +88,13 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .side-body a { display: block; padding: 5px 12px; border-radius: 6px; }
 .side-body a:hover { background: var(--win); }
 .side-body a[aria-current="page"] { background: var(--win); font-weight: 600; }
-.article { min-width: 0; width: 100%; max-width: 780px; margin: 0 auto; padding: 36px 32px 80px; }
+.footer { background: #10332e; color: #fff; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 48px; max-width: 1360px; margin: 0 auto; padding: 36px 32px; }
+.footer-about { max-width: 420px; } .footer-about b { font: 700 22px var(--serif); } .footer-about p { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #b9d6cf; }
+.footer nav { display: flex; flex-direction: column; min-width: 140px; } .footer nav span { font-size: 13px; color: #b9d6cf; }
+.footer nav a { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px; color: #fff; }
+.footer :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.article { min-width: 0; width: 100%; max-width: 780px; margin: 0 auto; padding: 36px 32px 48px; }
 .article.problem { grid-column: 2 / -1; max-width: 1040px; }
 .crumb, .dim { font-size: 13px; color: var(--dim); }
 .lead { font: 400 20px/1.6 var(--serif); margin-top: 0; }
