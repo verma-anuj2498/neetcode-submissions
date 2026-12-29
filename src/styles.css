@@ -107,6 +107,27 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .about { border-left: 3px solid var(--accent); padding-left: 14px; margin: 0 0 24px; }
 .contents { list-style: none; margin: 0; padding: 0; }
 .contents li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.contents a { flex: 1; }
+
+/* Hover effects: only where there is a real pointer, so nothing stays "stuck" after a tap on a phone. */
+@media (hover: hover) {
+  button, .search, .contents li, .side-body a, .footer nav a, .related, .brand a, .lesson > section > p a {
+    transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s, filter .15s;
+  }
+  button:not(:disabled):hover { border-color: var(--accent); background: var(--win); }
+  button.primary:not(:disabled):hover { background: var(--accent); filter: brightness(1.12); }
+  .theme:hover { transform: rotate(20deg); }
+  .search:hover { border-color: var(--accent); }
+  .topic:hover { color: var(--accent); border-radius: 6px; }
+  .side-body a:hover, .toc button:hover { transform: translateX(3px); }
+  .toc button:not(:disabled):hover { background: none; }
+  .brand a:hover { color: var(--accent); }
+  .contents li:hover { background: var(--win); box-shadow: -8px 0 var(--win), 8px 0 var(--win); }
+  .related:hover, .lesson > section > p a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .footer nav a:hover { color: #7fe0cd; transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .theme:hover, .side-body a:hover, .toc button:hover, .footer nav a:hover { transform: none; } }
+
 @media (max-width: 1200px) { .problem .split { grid-template-columns: minmax(0, 1fr); } .problem .code { position: static; } }
 @media (max-width: 1080px) { .handbook { grid-template-columns: 240px minmax(0, 1fr); } .toc { display: none; } }
 @media (max-width: 760px) {
