@@ -5,7 +5,7 @@ export type Node = [Val, number | null, number, number, (number | null)?];
 export type Step = { l: number; f: string; v: Record<string, Val>; n?: Node[]; r?: Val; say?: string };
 export type View = {
   ptr?: Record<string, string[]>; win?: Record<string, [string, string]>;
-  kind?: Record<string, "stack" | "bars">; cursor?: Record<string, [string | null, string | null]>; hide?: string[];
+  kind?: Record<string, "stack" | "bars">; cursor?: Record<string, [string | null, string | null]>; hide?: string[]; title?: string;
 };
 export type Entry = { slug: string; title: string; cat: string; level: string; ready: boolean; ok?: boolean; steps?: number; lesson?: boolean };
 export type Lesson = {

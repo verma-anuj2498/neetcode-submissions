@@ -44,6 +44,7 @@ class Heap:
     """Gives every linked-list node a fixed id and drawing position."""
     def __init__(self):
         self.nodes, self.ids, self.pos = [], {}, []
+        self.new_row = None  # where to draw nodes the solution creates, if a lesson says
 
     def add(self, node, row=0, col=None):
         if id(node) not in self.ids:
@@ -51,6 +52,8 @@ class Heap:
             self.nodes.append(node)
             if col is None and isinstance(node, Node):  # a copy: its own row, in the order made
                 row, col = 1, sum(1 for r, _ in self.pos if r == 1)
+            elif col is None and self.new_row is not None:
+                row, col = self.new_row, sum(1 for r, _ in self.pos if r == self.new_row) - 1
             elif col is None:  # created by the solution (a dummy head): left of row 0
                 col = -1 - sum(1 for _, c in self.pos if c < 0)
             self.pos.append((row, col))
@@ -138,7 +141,7 @@ def run(path, cfg):
     with contextlib.redirect_stdout(io.StringIO()):
         sys.settrace(tracer)
         try:
-            obj = scope[cfg["cls"]]()
+            obj = scope[cfg["cls"]](*cfg["init"])
             if cfg["ops"]:
                 for name, raw in cfg["ops"]:
                     args = [result if a == "$prev" else copy.deepcopy(a) for a in raw]
@@ -173,22 +176,24 @@ def run_lesson(path, mine):
     compile("\n".join(shown), str(path), "exec")  # the code readers see must still be valid
     heap, steps = Heap(), []
 
-    def say(text):
+    def say(text, **extra):  # extra: things to draw that are not variables in the code
         frame = sys._getframe(1)
         local = {k: v for k, v in frame.f_locals.items() if k != "self"}
         me = frame.f_locals.get("self")
         local.update({f"self.{k}": v for k, v in getattr(me, "__dict__", {}).items()})
+        local.update(extra)
         step = {"l": number[frame.f_lineno], "f": frame.f_code.co_name, "say": text,
                 "v": {k: encode(v, heap) for k, v in local.items()}}
         if heap.nodes:
             step["n"] = heap.snapshot()
         steps.append(step)
 
-    scope = {"say": say, "defaultdict": collections.defaultdict, "deque": collections.deque, "ListNode": ListNode, "Node": Node}
+    scope = {"say": say, "defaultdict": collections.defaultdict, "deque": collections.deque, "ListNode": ListNode, "Node": Node, "heapq": heapq}
     exec(compile(path.read_text(), str(path), "exec"), scope)
+    heap.new_row = scope.get("NEW_ROW")
     args = [build(a, heap, row) for row, a in enumerate(scope.get("ARGS", []))]
     if "run" in scope:  # for problems that need their own driver
-        output = scope["run"](scope[cls](), *args)
+        output = scope["run"](scope.get("MAKE", scope[cls])(), *args)
         given = scope["INPUT"]
     else:
         solve = next(v for k, v in vars(scope[cls]).items() if not k.startswith("_"))
@@ -204,6 +209,8 @@ def run_lesson(path, mine):
 
 def build(arg, heap, row):
     """Turns a sample argument into what the solution receives."""
+    if isinstance(arg, list) and arg and all(isinstance(x, dict) and "__list" in x for x in arg):
+        return [build(x, heap, r) for r, x in enumerate(arg)]  # several lists, one row each
     if isinstance(arg, dict) and "__list" in arg:
         kind = Node if "random" in arg else ListNode
         nodes = [kind(x) for x in arg["__list"]]
@@ -213,7 +220,7 @@ def build(arg, heap, row):
             a.next = b
         if arg.get("cycle") is not None:
             nodes[-1].next = nodes[arg["cycle"]]
-        for col, n in enumerate(nodes):
+        for col, n in zip(arg.get("cols") or range(len(nodes)), nodes):
             heap.add(n, row, col)
         return nodes[0] if nodes else None
     return copy.deepcopy(arg)
@@ -240,6 +247,8 @@ def input_text(cfg):
             if "random" in a:
                 tail = f", random pointers to positions {json.dumps(a['random'])}"
             return " → ".join(map(str, a["__list"])) + tail
+        if isinstance(a, list) and a and isinstance(a[0], dict):
+            return "[" + ", ".join(map(show, a)) + "]"
         return json.dumps(a)
     if cfg["ops"]:
         return ", ".join(f"{n}({', '.join('previous result' if a == '$prev' else json.dumps(a) for a in x)})" for n, x in cfg["ops"])

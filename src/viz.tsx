@@ -51,7 +51,7 @@ function ArrayView({ name, items, prev, step, view, bars }: ArrayProps) {
               </div>
             )}
             <div className={`cell ${ghost ? "ghost" : ""} ${inWin ? "win" : ""} ${at.has(i) ? "hot" : ""} ${changed ? "changed" : ""}`}>
-              {ghost ? "" : short(x!)}
+              {ghost ? "" : short(x!, step.n)}
             </div>
             <div className="index">{i}</div>
             <div className="pointers">{at.get(i)?.map((p) => <span key={p}>{p}</span>)}</div>
@@ -97,10 +97,11 @@ function Linked({ nodes, vars }: { nodes: Node[]; vars: Record<string, Val> }) {
   for (const [name, v] of Object.entries(vars))
     if (compound(v) && v.k === "node") labels.set(v.id, [...(labels.get(v.id) ?? []), name]);
   const minCol = Math.min(0, ...nodes.map((n) => n[3])), maxCol = Math.max(0, ...nodes.map((n) => n[3]));
-  const rows = Math.max(...nodes.map((n) => n[2])) + 1;
+  const minRow = Math.min(...nodes.map((n) => n[2]));
+  const rows = Math.max(...nodes.map((n) => n[2])) - minRow + 1;
   const random = nodes.some((n) => n.length > 4);
   const W = 92, H = random ? 196 : 136, R = 21, top = random ? 100 : 62;
-  const x = (n: Node) => (n[3] - minCol) * W + 46, y = (n: Node) => n[2] * H + top;
+  const x = (n: Node) => (n[3] - minCol) * W + 46, y = (n: Node) => (n[2] - minRow) * H + top;
   const width = (maxCol - minCol + 1) * W, height = rows * H + (random ? 0 : 10);
   return (
     <div className="scroll">
@@ -199,7 +200,7 @@ export function Visuals({ step, prev, view }: { step: Step; prev?: Step; view: V
   }
   return (
     <>
-      {step.n && <Panel title={step.n.some((n) => n.length > 4) ? "linked list (dashed arrows are random)" : "linked list"}><Linked nodes={step.n} vars={step.v} /></Panel>}
+      {step.n && <Panel title={view.title ?? (step.n.some((n) => n.length > 4) ? "linked list (dashed arrows are random)" : "linked list")}><Linked nodes={step.n} vars={step.v} /></Panel>}
       {panels}
       {(scalars.length > 0 || step.r !== undefined) && (
         <Panel title="variables">

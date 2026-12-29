@@ -10,9 +10,9 @@ Optional drawing hints:
     cursor={"board": ["i","j"]}  highlight a row/column in a grid
 """
 
-def p(title, cat, level, summary, args=None, expect=None, method=None, cls="Solution", ops=None, **view):
+def p(title, cat, level, summary, args=None, expect=None, method=None, cls="Solution", ops=None, init=(), **view):
     return dict(title=title, cat=cat, level=level, summary=summary, args=args, expect=expect,
-                method=method, cls=cls, ops=ops, view=view)
+                method=method, cls=cls, ops=ops, init=init, view=view)
 
 def ll(values, cycle=None, random=None):
     extra = {} if random is None else {"random": random}
@@ -111,4 +111,12 @@ PROBLEMS = {
       args=[ll([1, 2, 3, 4]), 2], expect=[1, 2, 4]),
   "copy-linked-list-with-random-pointer": p("Copy List with Random Pointer", LL, "Medium", "Clone a list whose nodes also point to random nodes.",
       args=[ll([3, 7, 4, 5], random=[None, 3, 0, 1])], expect=[[3, None], [7, 3], [4, 0], [5, 1]]),
+  "add-two-numbers": p("Add Two Numbers", LL, "Medium", "Add two numbers stored as lists of digits.",
+      args=[ll([4, 7, 9]), ll([8, 5])], expect=[2, 3, 0, 1]),
+  "find-duplicate-integer": p("Find the Duplicate Number", LL, "Medium", "Find the repeated value using no extra memory.",
+      args=[[1, 3, 4, 2, 2]], expect=2, ptr={"nums": ["slow", "fast"]}),
+  "lru-cache": p("LRU Cache", LL, "Medium", "A fixed-size cache that drops the least recently used key.", cls="LRUCache", init=[2],
+      ops=[["put", [1, 1]], ["put", [2, 2]], ["get", [1]], ["put", [3, 3]], ["get", [2]], ["get", [3]]], expect=3),
+  "merge-k-sorted-linked-lists": p("Merge K Sorted Lists", LL, "Hard", "Merge several sorted lists into one.",
+      args=[[ll([1, 4, 5]), ll([1, 3]), ll([2, 6])]], expect=[1, 1, 2, 3, 4, 5, 6]),
 }
