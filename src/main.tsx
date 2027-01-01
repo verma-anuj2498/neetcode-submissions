@@ -3,47 +3,53 @@ import { createRoot } from "react-dom/client";
 import type { Entry } from "./types";
 import { ProblemPage } from "./ProblemPage";
 import { Layout } from "./Layout";
+import { Home } from "./Home";
+import { TopBar } from "./TopBar";
+import { Footer } from "./Footer";
 import "./styles.css";
-
-function Home({ entries }: { entries: Entry[] }) {
-  return (
-    <main className="article home">
-      <h1>The NeetCode Handbook</h1>
-      <p className="lead">Each problem explained so you can solve it yourself: hints first, then the idea, then watch it work.</p>
-      <p className="about">Hi, I'm Anuj. I draw the pointers so you don't have to hold them all in your head.</p>
-      <div className="progress"><div style={{ width: `${Math.min(100, (entries.length / 150) * 100)}%` }} /></div>
-      <p className="dim">{entries.length} of 150 solved</p>
-      {[...new Set(entries.map((e) => e.cat))].map((cat) => (
-        <section key={cat}>
-          <h2>{cat}</h2>
-          <ul className="contents">
-            {entries.filter((e) => e.cat === cat).map((e) => (
-              <li key={e.slug}>
-                {e.ready ? <a href={`#/${e.slug}`}>{e.title}</a> : <span className="dim">{e.title} (coming soon)</span>}
-                <span className={`level ${e.level}`}>{e.level}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </main>
-  );
-}
 
 function App() {
   const [hash, setHash] = useState(location.hash);
   const [entries, setEntries] = useState<Entry[]>([]);
+  // A part of the home page to scroll to, once the home page is on screen.
+  const [target, setTarget] = useState<{ id: string; search?: boolean } | null>(null);
+  const slug = hash.replace(/^#\/?/, "");
+
+  const go = (id: string, search?: boolean) => {
+    if (slug) location.hash = "#/";
+    setTarget({ id, search });
+  };
+
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/index.json`).then((r) => r.json()).then(setEntries);
-    const on = () => { setHash(location.hash); scrollTo(0, 0); };
+    const on = () => { setHash(location.hash); scrollTo({ top: 0, behavior: "instant" }); };
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
-  const slug = hash.replace(/^#\//, "");
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); go("library", true); }
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  });
+
+  useEffect(() => {
+    if (!target || slug || !entries.length) return;
+    document.getElementById(target.id)?.scrollIntoView({ behavior: "smooth" });
+    if (target.search) document.getElementById("library-search")?.focus({ preventScroll: true });
+    setTarget(null);
+  }, [target, slug, entries]);
+
   return (
-    <Layout entries={entries} slug={slug}>
-      {slug ? <ProblemPage key={slug} slug={slug} /> : <Home entries={entries} />}
-    </Layout>
+    <div className="app-shell">
+      <TopBar home={!slug} go={go} />
+      {slug
+        ? <Layout entries={entries} slug={slug}><ProblemPage key={slug} slug={slug} /></Layout>
+        : <Home entries={entries} go={go} />}
+      <Footer />
+    </div>
   );
 }
 
