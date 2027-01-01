@@ -60,6 +60,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .node { fill: var(--card); stroke: var(--dim); stroke-width: 1.5; } .node.hot { fill: var(--hot); stroke: var(--accent); }
 .node-text { fill: var(--text); font: 14px var(--mono); }
 .node-label { fill: var(--accent); font: 700 11px var(--mono); }
+.tree-label { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
 .link { fill: none; stroke: var(--dim); stroke-width: 1.5; } .arrowhead { fill: var(--dim); }
 .link.random { stroke: var(--accent); stroke-dasharray: 4 3; } .arrowhead.random { fill: var(--accent); }
 @media (max-width: 800px) { .split { grid-template-columns: minmax(0, 1fr); } .code { position: static; } .code pre { max-height: 300px; } }

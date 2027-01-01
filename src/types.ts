@@ -1,8 +1,10 @@
 export type Val = number | string | boolean | null | { k: "list" | "tuple" | "set" | "deque"; v: Val[] }
-  | { k: "dict"; v: [Val, Val][] } | { k: "node"; id: number };
+  | { k: "dict"; v: [Val, Val][] } | { k: "node"; id: number } | { k: "tree"; id: number; val: number | string };
+/** [value, left id, right id] */
+export type Tree = [number | string, number | null, number | null];
 /** [value, next id, row, column, random id (only for lists with random pointers)] */
 export type Node = [Val, number | null, number, number, (number | null)?];
-export type Step = { l: number; f: string; v: Record<string, Val>; n?: Node[]; r?: Val; say?: string };
+export type Step = { l: number; f: string; v: Record<string, Val>; n?: Node[]; t?: Tree[]; r?: Val; say?: string };
 export type View = {
   ptr?: Record<string, string[]>; win?: Record<string, [string, string]>;
   kind?: Record<string, "stack" | "bars">; cursor?: Record<string, [string | null, string | null]>; hide?: string[]; title?: string;

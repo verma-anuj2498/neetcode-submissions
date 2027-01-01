@@ -14,6 +14,12 @@ def p(title, cat, level, summary, args=None, expect=None, method=None, cls="Solu
     return dict(title=title, cat=cat, level=level, summary=summary, args=args, expect=expect,
                 method=method, cls=cls, ops=ops, init=init, view=view)
 
+def tree(values):
+    return {"__tree": values}
+
+def ref(value):
+    return {"__ref": value}
+
 def ll(values, cycle=None, random=None):
     extra = {} if random is None else {"random": random}
     return {"__list": values, "cycle": cycle, **extra}
@@ -119,4 +125,22 @@ PROBLEMS = {
       ops=[["put", [1, 1]], ["put", [2, 2]], ["get", [1]], ["put", [3, 3]], ["get", [2]], ["get", [3]]], expect=3),
   "merge-k-sorted-linked-lists": p("Merge K Sorted Lists", LL, "Hard", "Merge several sorted lists into one.",
       args=[[ll([1, 4, 5]), ll([1, 3]), ll([2, 6])]], expect=[1, 1, 2, 3, 4, 5, 6]),
+  "reverse-nodes-in-k-group": p("Reverse Nodes in K-Group", LL, "Hard", "Reverse a linked list k nodes at a time.",
+      args=[ll([1, 2, 3, 4, 5, 6, 7]), 3], expect=[3, 2, 1, 6, 5, 4, 7]),
+  "invert-a-binary-tree": p("Invert Binary Tree", "Trees", "Easy", "Mirror a binary tree.",
+      args=[tree([4, 2, 7, 1, 3, 6, 9])], expect=[4, 7, 2, 9, 6, 3, 1]),
+  "depth-of-binary-tree": p("Maximum Depth of Binary Tree", "Trees", "Easy", "Find how many levels a tree has.",
+      args=[tree([3, 9, 20, None, None, 15, 7])], expect=3),
+  "binary-tree-diameter": p("Diameter of Binary Tree", "Trees", "Easy", "Find the longest path between two nodes.",
+      args=[tree([1, 2, 3, 4, 5])], expect=3),
+  "balanced-binary-tree": p("Balanced Binary Tree", "Trees", "Easy", "Check that no subtree leans by more than one level.",
+      args=[tree([1, 2, 3, 4, None, None, None, 5])], expect=False),
+  "same-binary-tree": p("Same Tree", "Trees", "Easy", "Check two trees are identical.",
+      args=[tree([5, 3, 8, 1]), tree([5, 3, 8, None, 1])], expect=False),
+  "subtree-of-a-binary-tree": p("Subtree of Another Tree", "Trees", "Easy", "Find one tree inside another.",
+      args=[tree([3, 4, 5, 1, 2]), tree([4, 1, 2])], expect=True, method="isSubtree"),
+  "lowest-common-ancestor-in-binary-search-tree": p("Lowest Common Ancestor of a BST", "Trees", "Medium", "Find where the paths to two nodes split.",
+      args=[tree([6, 2, 8, 0, 4, 7, 9, None, None, 3, 5]), ref(3), ref(5)], expect=[4, 3, 5]),
+  "level-order-traversal-of-binary-tree": p("Binary Tree Level Order Traversal", "Trees", "Medium", "List a tree's values level by level.",
+      args=[tree([3, 9, 20, None, None, 15, 7])], expect=[[3], [9, 20], [15, 7]]),
 }

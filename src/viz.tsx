@@ -1,4 +1,4 @@
-import type { Node, Step, Val, View } from "./types";
+import type { Node, Step, Tree, Val, View } from "./types";
 
 const DEFAULT_PTR = ["i", "j", "l", "r", "left", "right", "mid", "m", "start", "end"];
 type Compound = Extract<Val, object>;
@@ -9,6 +9,7 @@ export function text(v: Val, nodes?: Node[]): string {
   if (typeof v === "boolean") return v ? "True" : "False";
   if (typeof v === "string") return `"${v}"`;
   if (typeof v === "number") return String(v);
+  if (v.k === "tree") return String(v.val);
   if (v.k === "node") return nodes ? nodeName(nodes[v.id]) : "node";
   if (v.k === "dict") return `{${v.v.map(([a, b]) => `${text(a, nodes)}: ${text(b, nodes)}`).join(", ")}}`;
   const inner = v.v.map((x) => text(x, nodes)).join(", ");
@@ -151,6 +152,42 @@ function Linked({ nodes, vars }: { nodes: Node[]; vars: Record<string, Val> }) {
   );
 }
 
+/** Lays out a forest: left to right in sorted (in-order) order, top to bottom by depth. */
+function Trees({ nodes, vars }: { nodes: Tree[]; vars: Record<string, Val> }) {
+  const labels = new Map<number, string[]>();
+  for (const [name, v] of Object.entries(vars))
+    if (compound(v) && v.k === "tree") labels.set(v.id, [...(labels.get(v.id) ?? []), name]);
+  const children = new Set(nodes.flatMap((n) => [n[1], n[2]]));
+  const at: [number, number][] = [];
+  let col = 0, deepest = 0;
+  const place = (id: number | null, depth: number) => {
+    if (id === null) return;
+    place(nodes[id][1], depth + 1);
+    at[id] = [col++ * 46 + 30, depth * 78 + 28];
+    deepest = Math.max(deepest, depth);
+    place(nodes[id][2], depth + 1);
+  };
+  nodes.forEach((_, id) => { if (!children.has(id)) { place(id, 0); col++; } });
+  const width = Math.max(1, col - 1) * 46 + 14, height = deepest * 78 + 88;
+  return (
+    <div className="scroll">
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="binary tree">
+        {nodes.flatMap((n, id) => [n[1], n[2]].map((child, side) =>
+          child === null ? null : <line key={`${id}-${side}`} className="link" x1={at[id][0]} y1={at[id][1]} x2={at[child][0]} y2={at[child][1]} />))}
+        {nodes.map((n, id) => (
+          <g key={id}>
+            <circle cx={at[id][0]} cy={at[id][1]} r={19} className={labels.has(id) ? "node hot" : "node"} />
+            <text x={at[id][0]} y={at[id][1] + 5} textAnchor="middle" className="node-text">{n[0]}</text>
+            {labels.get(id)?.map((name, k) => (
+              <text key={name} x={at[id][0]} y={at[id][1] + 33 + k * 12} textAnchor="middle" className="node-label tree-label">{name}</text>
+            ))}
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="panel">
@@ -175,7 +212,7 @@ export function Visuals({ step, prev, view }: { step: Step; prev?: Step; view: V
     } else if (!compound(v)) {
       scalars.push([name, v]);
       continue;
-    } else if (v.k === "node") {
+    } else if (v.k === "node" || v.k === "tree") {
       continue;
     } else if (v.k === "dict") {
       body = (
@@ -201,6 +238,7 @@ export function Visuals({ step, prev, view }: { step: Step; prev?: Step; view: V
   return (
     <>
       {step.n && <Panel title={view.title ?? (step.n.some((n) => n.length > 4) ? "linked list (dashed arrows are random)" : "linked list")}><Linked nodes={step.n} vars={step.v} /></Panel>}
+      {step.t && <Panel title={view.title ?? "binary tree"}><Trees nodes={step.t} vars={step.v} /></Panel>}
       {panels}
       {(scalars.length > 0 || step.r !== undefined) && (
         <Panel title="variables">

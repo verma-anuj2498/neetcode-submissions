@@ -45,6 +45,7 @@ class Heap:
     def __init__(self):
         self.nodes, self.ids, self.pos = [], {}, []
         self.new_row = None  # where to draw nodes the solution creates, if a lesson says
+        self.trees, self.tree_ids = [], {}
 
     def add(self, node, row=0, col=None):
         if id(node) not in self.ids:
@@ -58,6 +59,20 @@ class Heap:
                 col = -1 - sum(1 for _, c in self.pos if c < 0)
             self.pos.append((row, col))
         return self.ids[id(node)]
+
+    def add_tree(self, node):
+        if id(node) not in self.tree_ids:
+            self.tree_ids[id(node)] = len(self.trees)
+            self.trees.append(node)
+        return self.tree_ids[id(node)]
+
+    def tree_snapshot(self):
+        out, i = [], 0
+        while i < len(self.trees):  # [value, left id, right id]
+            n = self.trees[i]
+            out.append([n.val, *(None if c is None else self.add_tree(c) for c in (n.left, n.right))])
+            i += 1
+        return out
 
     def snapshot(self):
         out, i = [], 0
@@ -81,6 +96,8 @@ def encode(v, heap, depth=0):
         return round(v, 3) if isinstance(v, float) else v
     if isinstance(v, ListNode):
         return {"k": "node", "id": heap.add(v)}
+    if isinstance(v, TreeNode):
+        return {"k": "tree", "id": heap.add_tree(v), "val": v.val}
     if depth > 3:
         return "…"
     if isinstance(v, dict):
@@ -111,6 +128,8 @@ def run(path, cfg):
         step = {"l": line, "f": frame.f_code.co_name, "v": snapshot(frame), **extra}
         if heap.nodes:
             step["n"] = heap.snapshot()
+        if heap.trees:
+            step["t"] = heap.tree_snapshot()
         steps.append(step)
 
     def tracer(frame, event, arg):
@@ -149,7 +168,7 @@ def run(path, cfg):
                     if result is not None:
                         output = result
             else:
-                args = [build(a, heap, row) for row, a in enumerate(cfg["args"])]
+                args = build_all(cfg["args"], heap)
                 names = [m for m in vars(type(obj)) if not m.startswith("_")]
                 result = getattr(obj, cfg["method"] or names[0])(*args)
                 output = result if result is not None else args[0]
@@ -182,16 +201,29 @@ def run_lesson(path, mine):
         me = frame.f_locals.get("self")
         local.update({f"self.{k}": v for k, v in getattr(me, "__dict__", {}).items()})
         local.update(extra)
+        local = {k: v for k, v in local.items() if not callable(v)}
+        if scope.get("CALLS"):  # the recursive calls still waiting, outermost first
+            calls = []
+            while frame.f_code.co_filename == str(path) and frame.f_code.co_name not in ("run", "<module>"):
+                code = frame.f_code
+                names = [a for a in code.co_varnames[:code.co_argcount] if a != "self"]
+                given = ", ".join("None" if frame.f_locals[a] is None else str(frame.f_locals[a].val) for a in names)
+                calls.insert(0, f"{code.co_name}({given})")
+                frame = frame.f_back
+            local = {"call stack": calls, **local}
+            frame = sys._getframe(1)
         step = {"l": number[frame.f_lineno], "f": frame.f_code.co_name, "say": text,
                 "v": {k: encode(v, heap) for k, v in local.items()}}
         if heap.nodes:
             step["n"] = heap.snapshot()
+        if heap.trees:
+            step["t"] = heap.tree_snapshot()
         steps.append(step)
 
-    scope = {"say": say, "defaultdict": collections.defaultdict, "deque": collections.deque, "ListNode": ListNode, "Node": Node, "heapq": heapq}
+    scope = {"say": say, "TreeNode": TreeNode, "defaultdict": collections.defaultdict, "deque": collections.deque, "ListNode": ListNode, "Node": Node, "heapq": heapq}
     exec(compile(path.read_text(), str(path), "exec"), scope)
     heap.new_row = scope.get("NEW_ROW")
-    args = [build(a, heap, row) for row, a in enumerate(scope.get("ARGS", []))]
+    args = build_all(scope.get("ARGS", []), heap)
     if "run" in scope:  # for problems that need their own driver
         output = scope["run"](scope.get("MAKE", scope[cls])(), *args)
         given = scope["INPUT"]
@@ -207,8 +239,39 @@ def run_lesson(path, mine):
             "input": given, "output": json.dumps(output)}
 
 
+def build_all(raw, heap):
+    """Builds every argument. {"__ref": 3} means the node holding 3 in the first tree."""
+    args = []
+    for row, a in enumerate(raw):
+        if isinstance(a, dict) and "__ref" in a:
+            todo = [args[0]]
+            while todo[-1].val != a["__ref"]:
+                n = todo.pop()
+                todo += [c for c in (n.left, n.right) if c]
+            args.append(todo[-1])
+        else:
+            args.append(build(a, heap, row))
+    return args
+
+
+def build_tree(values, heap):
+    """A tree from its level-order list, the way NeetCode writes it."""
+    nodes = [None if v is None else TreeNode(v) for v in values]
+    waiting = collections.deque(nodes[1:])
+    for node in nodes:
+        if node is not None:
+            node.left = waiting.popleft() if waiting else None
+            node.right = waiting.popleft() if waiting else None
+    for node in nodes:
+        if node is not None:
+            heap.add_tree(node)
+    return nodes[0] if nodes else None
+
+
 def build(arg, heap, row):
     """Turns a sample argument into what the solution receives."""
+    if isinstance(arg, dict) and "__tree" in arg:
+        return build_tree(arg["__tree"], heap)
     if isinstance(arg, list) and arg and all(isinstance(x, dict) and "__list" in x for x in arg):
         return [build(x, heap, r) for r, x in enumerate(arg)]  # several lists, one row each
     if isinstance(arg, dict) and "__list" in arg:
@@ -232,6 +295,16 @@ def plain(v):
         while v and v not in nodes:
             nodes.append(v); v = v.next
         return [[n.val, None if n.random is None else nodes.index(n.random)] for n in nodes]
+    if isinstance(v, TreeNode):  # back to the level-order list
+        out, todo = [], collections.deque([v])
+        while todo:
+            n = todo.popleft()
+            out.append(None if n is None else n.val)
+            if n is not None:
+                todo += [n.left, n.right]
+        while out and out[-1] is None:
+            out.pop()
+        return out
     if isinstance(v, ListNode):
         out, seen = [], set()
         while v and id(v) not in seen:
@@ -242,6 +315,10 @@ def plain(v):
 
 def input_text(cfg):
     def show(a):
+        if isinstance(a, dict) and "__tree" in a:
+            return json.dumps(a["__tree"])
+        if isinstance(a, dict) and "__ref" in a:
+            return str(a["__ref"])
         if isinstance(a, dict) and "__list" in a:
             tail = f" (tail links to index {a['cycle']})" if a.get("cycle") is not None else ""
             if "random" in a:
