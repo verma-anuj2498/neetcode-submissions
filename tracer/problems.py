@@ -143,4 +143,12 @@ PROBLEMS = {
       args=[tree([6, 2, 8, 0, 4, 7, 9, None, None, 3, 5]), ref(3), ref(5)], expect=[4, 3, 5]),
   "level-order-traversal-of-binary-tree": p("Binary Tree Level Order Traversal", "Trees", "Medium", "List a tree's values level by level.",
       args=[tree([3, 9, 20, None, None, 15, 7])], expect=[[3], [9, 20], [15, 7]]),
+  "binary-tree-right-side-view": p("Binary Tree Right Side View", "Trees", "Medium", "List what you see looking at a tree from the right.",
+      args=[tree([1, 2, 3, 4, None, None, None, 5])], expect=[1, 3, 4, 5]),
+  "count-good-nodes-in-binary-tree": p("Count Good Nodes in Binary Tree", "Trees", "Medium", "Count nodes that nothing above them beats.",
+      args=[tree([3, 1, 4, 3, None, 1, 5])], expect=4),
+  "valid-binary-search-tree": p("Validate Binary Search Tree", "Trees", "Medium", "Check that every node respects all the nodes above it.",
+      args=[tree([5, 3, 8, 1, 6])], expect=False, method="isValidBST"),
+  "kth-smallest-integer-in-bst": p("Kth Smallest Element in a BST", "Trees", "Medium", "Find the k-th value in sorted order.",
+      args=[tree([5, 3, 8, 2, 4]), 3], expect=4),
 }

@@ -207,7 +207,7 @@ def run_lesson(path, mine):
             while frame.f_code.co_filename == str(path) and frame.f_code.co_name not in ("run", "<module>"):
                 code = frame.f_code
                 names = [a for a in code.co_varnames[:code.co_argcount] if a != "self"]
-                given = ", ".join("None" if frame.f_locals[a] is None else str(frame.f_locals[a].val) for a in names)
+                given = ", ".join(str(getattr(frame.f_locals[a], "val", frame.f_locals[a])).replace("inf", "∞") for a in names)
                 calls.insert(0, f"{code.co_name}({given})")
                 frame = frame.f_back
             local = {"call stack": calls, **local}
